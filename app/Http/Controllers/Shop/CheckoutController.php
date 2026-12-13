@@ -40,6 +40,11 @@ class CheckoutController extends Controller
     {
         $validated = $request->validate([
             'shipping_address' => 'required|string|min:10|max:1000',
+        ], [
+            'shipping_address.required' => 'L\'adresse de livraison est obligatoire.',
+            'shipping_address.string' => 'L\'adresse de livraison doit être une chaîne de caractères.',
+            'shipping_address.min' => 'L\'adresse de livraison doit contenir au moins :min caractères.',
+            'shipping_address.max' => 'L\'adresse de livraison ne doit pas dépasser :max caractères.',
         ]);
 
         $cart = Cart::firstOrCreate(['user_id' => $request->user()->id]);
