@@ -22,7 +22,7 @@ Route::prefix('shop')->name('api.shop.')->group(function (): void {
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     });
-});
+})->middleware('throttle:30,1');
 
 
 Route::middleware(['guest','throttle:5,1'])->group(function (): void {

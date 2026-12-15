@@ -11,10 +11,10 @@ use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\OrderController as ShopOrderController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [CatalogController::class, 'index'])->name('home');
-Route::get('/products/{product:slug}', [CatalogController::class, 'show'])->name('products.show');
+Route::middleware('throttle:20,1')->get('/', [CatalogController::class, 'index'])->name('home');
+Route::middleware('throttle:20,1')->get('/products/{product:slug}', [CatalogController::class, 'show'])->name('products.show');
 
-Route::middleware('guest')->group(function (): void {
+Route::middleware(['guest','throttle:5,1'])->group(function (): void {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -23,7 +23,7 @@ Route::middleware('guest')->group(function (): void {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware(['auth', 'can:place-orders'])->group(function (): void {
+Route::middleware(['auth', 'can:place-orders','throttle:20,1'])->group(function (): void {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
     Route::patch('/cart/items/{item}', [CartController::class, 'update'])->name('cart.items.update');
@@ -39,7 +39,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/orders/{order}', [ShopOrderController::class, 'show'])->name('orders.show');
 });
 
-Route::middleware(['auth', 'can:access-admin'])
+Route::middleware(['auth', 'can:access-admin','throttle:20,1'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {
